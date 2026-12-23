@@ -2,8 +2,12 @@
 chcp 65001 >nul
 cd /d "%~dp0"
 
+rem If the dev server is already running, just open the browser.
+powershell -NoProfile -Command "try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('127.0.0.1', 5173); $c.Close(); Start-Process 'http://127.0.0.1:5173/'; exit 0 } catch { exit 1 }"
+if not errorlevel 1 exit /b 0
+
 if not exist node_modules (
-  echo 首次运行，正在安装依赖...
+  echo Installing dependencies for the first time...
   call npm.cmd install
 )
 
